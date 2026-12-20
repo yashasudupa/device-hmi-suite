@@ -1,0 +1,13 @@
+### `requirements.txt`
+
+Since this repository is primarily C/C++, CMake, Ninja, and Embedded Linux rather than a Python app, `requirements.txt` is best kept minimal for optional host tooling (or Python-based test/serial/log scripts you add later):
+
+```bash
+cat <<'EOF' > requirements.txt
+# Optional host-side Python tooling for log parsing, serial/HIL harnesses, and docs checks
+# Core C/C++ build dependencies are managed via apt/CMake:
+#   build-essential cmake ninja-build gcc-arm-none-eabi libgtest-dev gh
+
+pytest>=8.0
+pyserial>=3.5
+EOF
