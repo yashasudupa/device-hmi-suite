@@ -1,0 +1,83 @@
+
+# Build directories & CMake/Ninja outputs
+build/
+build-*/
+out/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+Makefile
+build.ninja
+.ninja_deps
+.ninja_log
+compile_commands.json
+
+# FetchContent / third-party downloaded dependencies
+_deps/
+*-subbuild/
+*-src/
+*-build/
+
+# Compiled objects, static/shared libraries, binaries & debug symbols
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.lib
+*.exe
+*.elf
+*.bin
+*.hex
+*.map
+*.d
+*.dSYM/
+*.i
+*.ii
+*.s
+
+# Coverage & sanitizer artifacts
+*.gcno
+*.gcda
+*.gcov
+*.profraw
+*.profdata
+coverage/
+
+# Qt6 / QML generated artifacts
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+*.qm
+*.qmlc
+*.jsc
+.qmake.stash
+.qmake.cache
+
+# Embedded Linux (Buildroot / Yocto) local outputs & downloads
+dl/
+sstate-cache/
+tmp/
+output/
+*.wic
+*.img
+*.cpio*
+*.tar.bz2
+*.tar.gz
+*.tar.xz
+
+# Editors, IDEs & WSL/OS noise
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
