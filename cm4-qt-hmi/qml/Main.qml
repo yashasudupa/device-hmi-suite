@@ -17,6 +17,7 @@ ApplicationWindow {
         Text { text: "Value: " + telemetryBridge.value; font.pixelSize: 24 }
         Text { text: "Accepted: " + telemetryBridge.acceptedCount; font.pixelSize: 24 }
         Text { text: "Dropped: " + telemetryBridge.droppedCount; font.pixelSize: 18 }
-        Text { text: "CRC / Filter OK: " + telemetryBridge.crcValid; font.pixelSize: 20 }
+        Text { text: "CRC valid: " + telemetryBridge.crcValid; font.pixelSize: 20 }
+        Text { text: "CRC rejects: " + telemetryBridge.crcRejects; font.pixelSize: 18 }
     }
 }
