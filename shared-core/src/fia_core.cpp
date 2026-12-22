@@ -84,14 +84,6 @@ void FrameQueue::push(TelemetryFrame frame) {
     condition_.notify_one();
 }
 
-std::optional<TelemetryFrame> FrameQueue::wait_pop() {
-    std::unique_lock<std::mutex> lock(mutex_);
-    condition_.wait(lock, [this] { return !frames_.empty(); });
-    auto frame = frames_.front();
-    frames_.pop_front();
-    return frame;
-}
-
 std::optional<TelemetryFrame> FrameQueue::try_pop() {
     std::unique_lock<std::mutex> lock(mutex_);
     if (frames_.empty()) {
@@ -127,6 +119,33 @@ bool FrameFilter::callback(const TelemetryFrame& frame, void* context) noexcept 
         return false;
     }
     return (*static_cast<FrameFilter*>(context))(frame);
+}
+
+// In FrameQueue implementation (fia_core.cpp)
+void FrameQueue::shutdown() {
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        shutdown_ = true;
+    }
+    condition_.notify_all();
+}
+
+bool FrameQueue::is_shutdown() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return shutdown_;
+}
+
+std::optional<TelemetryFrame> FrameQueue::wait_pop() {
+    std::unique_lock<std::mutex> lock(mutex_);
+    condition_.wait(lock, [this]() { return shutdown_ || !frames_.empty(); });
+
+    if (frames_.empty()) {
+        return std::nullopt; // Only reachable when shutdown_ is true and drained
+    }
+
+    TelemetryFrame frame = std::move(frames_.front());
+    frames_.pop_front(); // or queue_.pop()
+    return frame;
 }
 
 }  // namespace fia_core

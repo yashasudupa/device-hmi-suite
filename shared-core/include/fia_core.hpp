@@ -7,6 +7,9 @@
 #include <deque>
 #include <mutex>
 #include <optional>
+#include <chrono>
+#include <thread>
+#include <vector>
 
 namespace fia_core {
 
@@ -35,6 +38,8 @@ public:
     FrameQueue& operator=(const FrameQueue&) = delete;
     FrameQueue(FrameQueue&& other) noexcept;
     FrameQueue& operator=(FrameQueue&&) = delete;
+    void shutdown();
+    bool is_shutdown() const;
 
     void push(TelemetryFrame frame);
     std::optional<TelemetryFrame> wait_pop();
@@ -45,6 +50,7 @@ private:
     mutable std::mutex mutex_;
     std::condition_variable condition_;
     std::deque<TelemetryFrame> frames_;
+    bool shutdown_{false};
 };
 
 class FrameFilter {

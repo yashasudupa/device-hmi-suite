@@ -90,4 +90,44 @@ TEST(McuRxCallbackTest, ValidatesAndQueuesFrames) {
     EXPECT_EQ(received->value, frame.value);
 }
 
+TEST(FrameQueueTest, ShutdownWakesEmptyWaitPop) {
+    fia_core::FrameQueue queue;
+    std::atomic<bool> returned_nullopt{false};
+
+    std::thread consumer([&]() {
+        auto frame = queue.wait_pop();
+        returned_nullopt.store(!frame.has_value(), std::memory_order_release);
+    });
+
+    std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    queue.shutdown();
+    consumer.join();
+
+    EXPECT_TRUE(returned_nullopt.load(std::memory_order_acquire));
+}
+
+TEST(FrameQueueTest, ShutdownDrainsQueuedFramesBeforeNullopt) {
+    fia_core::FrameQueue queue;
+    constexpr int kCount = 5;
+
+    for (int i = 0; i < kCount; ++i) {
+        queue.push(fia_core::TelemetryFrame(
+            static_cast<uint16_t>(i),
+            static_cast<uint32_t>(1000 + i),
+            static_cast<int16_t>(i * 10),
+            0xABCD));
+    }
+    queue.shutdown();
+
+    std::vector<uint16_t> seqs;
+    while (auto frame = queue.wait_pop()) {
+        seqs.push_back(frame->seq_id);
+    }
+
+    ASSERT_EQ(seqs.size(), static_cast<size_t>(kCount));
+    for (int i = 0; i < kCount; ++i) {
+        EXPECT_EQ(seqs[i], static_cast<uint16_t>(i));
+    }
+}
+
 }  // namespace
