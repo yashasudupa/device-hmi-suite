@@ -1,34 +1,25 @@
-# System Architecture — STM32H7 ↔ CM4 Deterministic Telemetry Link
+# System Architecture — STM32H7 ↔ CM4 Telemetry Link
 
 ## 1. End-to-End Flow
 
 ```mermaid
 flowchart TD
-  subgraph H7["STM32H7 · Cortex-M7 Firmware"]
+  subgraph H7["MCU Subsystem (STM32H7)"]
     direction LR
-    RXBUF["s_rx_dma_buf[640]<br/>32B aligned"] --> INV["SCB_InvalidateDCache_by_Addr()"]
-    INV --> POLL["fia_uart_dma_poll_rx()<br/>NDTR ring read"]
-    POLL --> PACK["fia_pack_wire_frame()<br/>10B BE + CRC16-CCITT"]
-    PACK --> CLN["SCB_CleanDCache_by_Addr()"]
-    CLN --> CB["extern C mcu_rx_callback()"]
+    ACQ["Data Acquisition<br/>(USART3 DMA ring)"] --> SYNC["Memory Coherency<br/>(32B D-Cache sync)"] --> FRAMING["Packetization & Integrity<br/>(10B BE + CRC16-CCITT)"]
   end
 
-  WIRE_TX["UART TX · 921.6kbps+ · 10B big-endian frames"]
-  WIRE_RX["UART RX · DMA / line fault recovery"]
+  LINK["High-Speed Serial Bus<br/>(UART 921.6kbps+ TX/RX)"]
 
-  subgraph CM4_T["CM4 · Linux C++17 Transport"]
+  subgraph CM4["Compute Module Transport (Linux)"]
     direction LR
-    IO["IByteSource<br/>termios + poll()"] --> PARSE["UartFrameParser FSM<br/>Resync · Collect · Overflow"]
-    PARSE --> CRC["CRC16-CCITT Check<br/>0x1021, init 0xFFFF"]
-    CRC --> Q["FrameQueue<br/>bounded, TSAN-clean"]
+    INGEST["Link Ingestion<br/>(termios + poll())"] --> VALIDATE["Framing & Integrity Check<br/>(FSM + 0x1021/0xFFFF)"] --> BUFFER["Thread-Safe Queue<br/>(bounded, TSAN-verified)"]
   end
 
-  subgraph CM4_HMI["CM4 · Qt6 / QML HMI"]
+  subgraph HMI["Operator Interface (Qt6)"]
     direction LR
-    TB["TelemetryBridge"] --> QML["QML Scene<br/>offscreen & KMS"]
-    QML --> GATE["&gt;125k frames/s TSAN<br/>deterministic teardown"]
+    ADAPTER["State Bridge<br/>(TelemetryBridge)"] --> RENDER["UI Rendering<br/>(QML offscreen / KMS)"]
   end
 
-  CB --> WIRE_TX --> IO
-  IO --> WIRE_RX --> RXBUF
-  Q --> TB
+  FRAMING --> LINK --> INGEST
+  BUFFER --> ADAPTER
