@@ -18,6 +18,8 @@ qt_add_executable(cm4_qt_hmi
     src/TelemetryBridge.hpp
     src/TelemetryBridge.cpp
     src/WireFrame.hpp
+    src/TransportContracts.cpp
+    src/SerialPort.cpp
 )
 
 if(CMAKE_CXX_FLAGS MATCHES "-fsanitize=thread")
@@ -35,6 +37,14 @@ target_link_libraries(test_wire_frame PRIVATE fia_core GTest::gtest_main)
 target_compile_options(test_wire_frame PRIVATE -Wall -Wextra -Wpedantic -Werror)
 include(GoogleTest)
 gtest_discover_tests(test_wire_frame)
+
+add_executable(test_uart_parser
+    tests/test_uart_parser.cpp
+)
+target_include_directories(test_uart_parser PRIVATE src)
+target_link_libraries(test_uart_parser PRIVATE fia_core GTest::gtest_main)
+target_compile_options(test_uart_parser PRIVATE -Wall -Wextra -Wpedantic -Werror)
+gtest_discover_tests(test_uart_parser)
 
 qt_add_qml_module(cm4_qt_hmi
     URI FiaHmi
