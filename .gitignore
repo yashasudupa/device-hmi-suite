@@ -81,3 +81,12 @@ output/
 *~
 .DS_Store
 Thumbs.db
+
+# Vendor SDK clones & staged HAL configs
+stm32-sdk-real/
+tmp/
+
+# IDE / agent worktrees & editor artifacts
+copilot-worktrees/
+.vscode/
+.idea/

@@ -3,7 +3,7 @@
 ## 1. End-to-End Block Diagram
 
 ```svg
-<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" viewBox="0 0 960 280" width="960" height="280">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" width="960" height="280">
   <style>
     .box { fill: #f8fafc; stroke: #0f172a; stroke-width: 1.5; rx: 6; }
     .hdr { fill: #0f172a; }
