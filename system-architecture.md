@@ -23,3 +23,15 @@ flowchart TD
 
   FRAMING --> LINK --> INGEST
   BUFFER --> ADAPTER
+
+  %% Inter-subsystem & control-plane links
+  SYNC -. "DMA status / IRQ" .-> ACQ
+  ADAPTER -. "Control / ack frames" .-> INGEST
+  INGEST -. "TX cmd / re-sync" .-> LINK
+  LINK -. "RX fault / error frame" .-> SYNC
+
+  %% Feedback & fault-recovery loops
+  VALIDATE -. "CRC / framing fault feedback" .-> LINK
+  BUFFER -. "Backpressure / watermark" .-> INGEST
+  RENDER -. "Frame pacing / drop signal" .-> ADAPTER
+  ACQ -. "ErrorCallback / DMA re-arm" .-> SYNC
