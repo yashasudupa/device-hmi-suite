@@ -1,16 +1,77 @@
 #include "uart_dma_link.h"
 #include "stm32h7xx_hal.h"
+#include <stdint.h>
+#include <stdbool.h>
+
+#define FIA_RX_DMA_BUF_LEN 640U
+#define FIA_CACHE_LINE_BYTES 32U
 
 extern UART_HandleTypeDef huart3;
 extern DMA_HandleTypeDef hdma_usart3_rx;
 extern DMA_HandleTypeDef hdma_usart3_tx;
 
 /* 32-byte aligned to match Cortex-M7 D-Cache line boundaries */
-__attribute__((aligned(32))) static uint8_t s_rx_dma_buf[FIA_DMA_RX_BUF_BYTES];
+__attribute__((aligned(FIA_CACHE_LINE_BYTES)))
+__attribute__((section(".dma_buf"), aligned(32))) static uint8_t s_rx_dma_buf[FIA_DMA_RX_BUF_BYTES];
 __attribute__((aligned(32))) static uint8_t s_tx_frame_buf[32];
 
 static volatile size_t s_rx_last_pos = 0U;
 static volatile uint32_t s_tx_busy = 0U;
+static volatile uint32_t s_uart_error_count = 0U;
+static volatile uint32_t s_last_uart_error_code = 0U;
+static volatile bool s_rx_recovery_pending = false;
+
+static void fia_reset_rx_parser_state(void) {
+    s_rx_last_pos = 0U;
+    /* Reset any partial-frame accumulator / framing FSM indices here. */
+}
+
+uint32_t fia_uart_get_error_count(void) {
+    return s_uart_error_count;
+}
+
+uint32_t fia_uart_get_last_error_code(void) {
+    return s_last_uart_error_code;
+}
+
+void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart) {
+    if (huart == NULL || huart != &huart3) {
+        return;
+    }
+
+    const uint32_t err = HAL_UART_GetError(huart);
+    s_last_uart_error_code = err;
+    s_uart_error_count++;
+
+    /* Abort in-flight RX DMA without blocking or allocating in callback context. */
+    (void)HAL_UART_AbortReceive_IT(huart);
+
+    /* Reset ring-tracking indices and mark re-arming for the single-owner loop. */
+    fia_reset_rx_parser_state();
+    s_rx_recovery_pending = true;
+}
+
+HAL_StatusTypeDef fia_uart_dma_service_recovery(UART_HandleTypeDef *huart) {
+    if (huart == NULL || huart != &huart3) {
+        return HAL_ERROR;
+    }
+
+    if (!s_rx_recovery_pending) {
+        return HAL_OK;
+    }
+
+    __disable_irq();
+    s_rx_recovery_pending = false;
+    s_rx_last_pos = 0U;
+    __enable_irq();
+
+    /* Keep cache invalidation strictly aligned to 32-byte Cortex-M7 D-Cache lines. */
+    SCB_InvalidateDCache_by_Addr(
+        (uint32_t *)s_rx_dma_buf,
+        (int32_t)sizeof(s_rx_dma_buf));
+
+    return HAL_UART_Receive_DMA(huart, s_rx_dma_buf, (uint16_t)FIA_RX_DMA_BUF_LEN);
+}
 
 static uint16_t fia_crc16_ccitt(const uint8_t* data, size_t len) {
     uint16_t crc = 0xFFFFU;
