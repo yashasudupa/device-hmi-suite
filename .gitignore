@@ -83,7 +83,6 @@ output/
 Thumbs.db
 
 # Vendor SDK clones & staged HAL configs
-stm32-sdk-real/
 tmp/
 
 # IDE / agent worktrees & editor artifacts
@@ -111,4 +110,4 @@ output/images/
 .vscode/
 *.env
 *.pem
-*.key
+*.keystm32-sdk-real/
