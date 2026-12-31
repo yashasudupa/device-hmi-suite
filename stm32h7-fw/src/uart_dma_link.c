@@ -12,7 +12,7 @@ extern DMA_HandleTypeDef hdma_usart3_tx;
 
 /* 32-byte aligned to match Cortex-M7 D-Cache line boundaries */
 __attribute__((aligned(FIA_CACHE_LINE_BYTES)))
-__attribute__((section(".dma_buf"), aligned(32))) static uint8_t s_rx_dma_buf[FIA_DMA_RX_BUF_BYTES];
+__attribute__((section(".dma_buf"), aligned(32))) uint8_t s_rx_dma_buf[FIA_DMA_RX_BUF_BYTES];
 __attribute__((aligned(32))) static uint8_t s_tx_frame_buf[32];
 
 static volatile size_t s_rx_last_pos = 0U;

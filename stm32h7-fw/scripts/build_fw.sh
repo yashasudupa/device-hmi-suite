@@ -28,7 +28,9 @@ for src in \
   "${SDK_DIR}/cmsis-device-h7/Source/Templates/system_stm32h7xx.c" \
   "${FW_DIR}/src/main.c" \
   "${FW_DIR}/src/uart_dma_link.c" \
-  "${FW_DIR}/src/fw_bindings.c"
+  "${FW_DIR}/src/fw_bindings.c" \
+  "${FW_DIR}/src/fw_rx_framing.c" \
+  "${FW_DIR}/src/stm32h7xx_it.c"
 do
   obj="${OUT_DIR}/$(basename "${src%.c}.o")"
   arm-none-eabi-gcc "${CFLAGS[@]}" -c "${src}" -o "${obj}"
@@ -56,6 +58,8 @@ arm-none-eabi-gcc \
   "${OUT_DIR}/main.o" \
   "${OUT_DIR}/uart_dma_link.o" \
   "${OUT_DIR}/fw_bindings.o" \
+  "${OUT_DIR}/fw_rx_framing.o" \
+  "${OUT_DIR}/stm32h7xx_it.o" \
   "${OUT_DIR}/startup_stm32h753xx.o" \
   "${OUT_DIR}/system_stm32h7xx.o" \
   "${OUT_DIR}/hal/"*.o \
