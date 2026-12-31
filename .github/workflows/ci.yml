@@ -34,7 +34,7 @@ jobs:
           STARTUP="$SDK_DIR/cmsis-device-h7/Source/Templates/gcc/startup_stm32h753xx.s"
           if [ ! -f "$STARTUP" ]; then
             gh release download sdk-v1 -p "stm32-sdk-real.tar.zst" -D /tmp
-            zstd -dc /tmp/stm32-sdk-real.tar.zst | tar -xf - -C .
+            zstd -dc /tmp/stm32-sdk-real.tar | tar -xf - -C .
           fi
           if [ ! -f "$STARTUP" ]; then
             echo "ERROR: Missing STM32 SDK startup file at $STARTUP" >&2
