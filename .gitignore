@@ -83,10 +83,31 @@ output/
 Thumbs.db
 
 # Vendor SDK clones & staged HAL configs
-stm32-sdk-real/
 tmp/
 
 # IDE / agent worktrees & editor artifacts
 copilot-worktrees/
 .vscode/
 .idea/
+
+build/
+**/build/
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+
+# Embedded Linux / Yocto / Buildroot caches
+downloads/
+sstate-cache/
+dl/
+tmp/
+output/images/
+
+# IDE & local secrets
+.vscode/
+*.env
+*.pem
+*.keystm32-sdk-real/
