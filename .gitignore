@@ -90,3 +90,25 @@ tmp/
 copilot-worktrees/
 .vscode/
 .idea/
+
+build/
+**/build/
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+
+# Embedded Linux / Yocto / Buildroot caches
+downloads/
+sstate-cache/
+dl/
+tmp/
+output/images/
+
+# IDE & local secrets
+.vscode/
+*.env
+*.pem
+*.key
