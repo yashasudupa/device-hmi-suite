@@ -33,7 +33,7 @@ jobs:
           SDK_DIR="${STM32_SDK_DIR:-stm32-sdk-real}"
           STARTUP="$SDK_DIR/cmsis-device-h7/Source/Templates/gcc/startup_stm32h753xx.s"
           if [ ! -f "$STARTUP" ]; then
-            gh release download sdk-v1 -p "stm32-sdk-real.tar.zst" -D /tmp
+            gh release download sdk-v1 -p "stm32-sdk-real.tar" -D /tmp
             zstd -dc /tmp/stm32-sdk-real.tar | tar -xf - -C .
           fi
           if [ ! -f "$STARTUP" ]; then
