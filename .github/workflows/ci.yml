@@ -18,12 +18,28 @@ jobs:
       - name: Install ARM toolchain & helpers
         run: |
           apt-get update && apt-get install -y --no-install-recommends \
-            build-essential make gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi
+            build-essential cmake ninja-build git python3 make zstd gh ca-certificates \
+            gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi \
+            libgtest-dev googletest
           arm-none-eabi-gcc --version
 
-      - name: Check STM32 SDK availability
+      - name: Fetch & verify STM32 SDK archive
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          SDK_DIR="${STM32_SDK_DIR:-stm32-sdk-real}" STARTUP="$SDK_DIR/cmsis-device-h7/Source/Templates/gcc/startup_stm32h753xx.s" if [[ ! -f "$STARTUP" ]]; then echo "ERROR: Missing STM32 SDK startup file at $STARTUP" >&2 echo "Ensure stm32-sdk-real is committed/vendored or initialized as a git submodule." >&2 exit 1 fi
+          set -euo pipefail
+          SDK_DIR="${STM32_SDK_DIR:-stm32-sdk-real}"
+          STARTUP="$SDK_DIR/cmsis-device-h7/Source/Templates/gcc/startup_stm32h753xx.s"
+          if [ ! -f "$STARTUP" ]; then
+            gh release download sdk-v1 -p "stm32-sdk-real.tar.zst" -D /tmp
+            zstd -dc /tmp/stm32-sdk-real.tar.zst | tar -xf - -C .
+          fi
+          if [ ! -f "$STARTUP" ]; then
+            echo "ERROR: Missing STM32 SDK startup file at $STARTUP" >&2
+            exit 1
+          fi
 
       - name: Build & verify STM32H7 firmware
         run: |
